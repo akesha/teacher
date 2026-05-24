@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I built a tiny game to teach teachers how to build AI tools — Notes from Room 204</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Albert+Sans:wght@400;500;600;700&family=Patrick+Hand&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream:      #faf2dc;
+      --cream-deep: #f3e4b5;
+      --paper:      #fffaee;
+      --ink:        #1a1a1a;
+      --ink-2:      #3a3329;
+      --ink-3:      #6f6450;
+      --ink-4:      #aea38a;
+
+      --red:        #ee3e54;
+      --red-deep:   #c92b3f;
+      --blue:       #3a8dde;
+      --yellow:     #fbc02d;
+      --green:      #62b146;
+      --green-deep: #4a8a35;
+
+      --serif:   "Source Serif 4", "Iowan Old Style", Georgia, serif;
+      --display: "Lilita One", "Bangers", system-ui, sans-serif;
+      --hand:    "Patrick Hand", "Caveat", cursive;
+      --sans:    "Albert Sans", "Inter", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink); }
+    body {
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 25% 30%, rgba(238,62,84,0.04) 2px, transparent 2.5px),
+        radial-gradient(circle at 75% 70%, rgba(58,141,222,0.04) 2px, transparent 2.5px);
+      background-size: 30px 30px, 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+
+    /* ─── top utility bar ─── */
+    .topbar {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 22px 40px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .topbar .pub { display: flex; align-items: center; gap: 10px; }
+    .topbar .pub .mark {
+      width: 32px; height: 32px;
+      background: var(--red);
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 14px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: rotate(-4deg);
+    }
+    .topbar .pub b { color: var(--ink); font-weight: 600; }
+    .topbar .meta { display: flex; gap: 18px; }
+
+    /* ─── hero ─── */
+    .hero {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 56px 40px 24px;
+    }
+    .kicker {
+      font-family: var(--sans);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--red-deep);
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .kicker::before {
+      content: "★";
+      color: var(--yellow);
+      margin-right: 8px;
+      font-size: 16px;
+    }
+    h1.title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(38px, 5.2vw, 56px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 24px;
+      text-wrap: pretty;
+    }
+    h1.title em {
+      font-style: italic;
+      color: var(--red);
+      font-weight: 600;
+    }
+    .dek {
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      max-width: 680px;
+      margin: 0 0 32px;
+      text-wrap: pretty;
+    }
+    .byline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--ink-3);
+      padding-top: 18px;
+      border-top: 1px solid rgba(26,26,26,0.12);
+    }
+    .byline .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid var(--ink);
+      display: grid; place-items: center;
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 16px;
+    }
+    .byline .name { color: var(--ink); font-weight: 600; font-size: 15px; }
+    .byline .dot { color: var(--ink-4); }
+
+    /* ─── body content ─── */
+    article {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 40px 80px;
+    }
+    article p {
+      margin: 0 0 22px;
+      text-wrap: pretty;
+    }
+    article p.lead {
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    article p.lead::first-letter {
+      font-family: var(--display);
+      font-size: 64px;
+      line-height: 0.85;
+      float: left;
+      margin: 6px 10px 0 0;
+      color: var(--red);
+    }
+    article h2 {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 48px 0 18px;
+      text-wrap: balance;
+    }
+    article h2 .num {
+      font-family: var(--display);
+      font-size: 14px;
+      color: var(--red);
+      letter-spacing: 0.1em;
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    article h3 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 22px;
+      margin: 32px 0 10px;
+      letter-spacing: -0.005em;
+    }
+    article a {
+      color: var(--red-deep);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+    article strong { font-weight: 600; }
+    article em { font-style: italic; }
+
+    /* pull-quote */
+    blockquote {
+      margin: 32px -10px;
+      padding: 22px 28px;
+      border-left: 4px solid var(--red);
+      background: rgba(238,62,84,0.05);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--ink-2);
+      border-radius: 0 12px 12px 0;
+    }
+    blockquote p { margin: 0; }
+    blockquote cite {
+      display: block;
+      margin-top: 10px;
+      font-style: normal;
+      font-family: var(--sans);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    /* margin notes (handwritten) */
+    .margin-note {
+      font-family: var(--hand);
+      font-size: 20px;
+      color: var(--ink-2);
+      transform: rotate(-1.5deg);
+      display: inline-block;
+      margin: 6px 0 -4px 8px;
+      background: var(--yellow);
+      padding: 2px 12px 4px;
+      border-radius: 6px;
+    }
+
+    /* ─── figures / screenshots ─── */
+    figure {
+      margin: 32px -120px;
+      padding: 0;
+    }
+    @media (max-width: 1080px) {
+      figure { margin: 32px -40px; }
+    }
+    @media (max-width: 760px) {
+      figure { margin: 32px 0; }
+    }
+    figure .frame {
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 7px 7px 0 var(--ink);
+      position: relative;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    figure figcaption {
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--ink-3);
+      margin: 14px 6px 0;
+      line-height: 1.45;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    figure figcaption .label {
+      flex-shrink: 0;
+      font-family: var(--display);
+      color: var(--paper);
+      background: var(--ink);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+    figure figcaption .label.red { background: var(--red); }
+    figure figcaption .label.blue { background: var(--blue); }
+    figure figcaption .label.yellow { background: var(--yellow); color: var(--ink); }
+    figure figcaption .label.green { background: var(--green); }
+
+    /* day chip row */
+    .day-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 28px 0 36px;
+      font-family: var(--sans);
+    }
+    .day-row .day {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .day-row .day .d-num {
+      font-family: var(--display);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .day-row .day .d-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .day-row .day .d-task {
+      font-family: var(--hand);
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* ─── illustrated title card (replacement for missing screenshot) ─── */
+    .title-card {
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 44px 48px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .title-card .left .hand {
+      font-family: var(--hand);
+      font-size: 22px;
+      color: var(--ink-3);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .title-card .left h2 {
+      font-family: var(--display);
+      font-size: clamp(40px, 6vw, 64px);
+      line-height: 1.1;
+      margin: 0 0 20px;
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+    .title-card .left h2 .underline-y {
+      position: relative;
+      display: inline-block;
+    }
+    .title-card .left h2 .underline-y::after {
+      content: "";
+      position: absolute;
+      left: -3px; right: -3px; bottom: -2px;
+      height: 13px;
+      background: var(--yellow);
+      z-index: -1;
+      border-radius: 99px;
+      transform: skew(-6deg, -1deg);
+    }
+    .title-card .left p {
+      font-family: var(--serif);
+      font-size: 17px;
+      color: var(--ink-2);
+      margin: 0;
+    }
+    .title-card .right {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 240px;
+    }
+    .title-card .chalkboard {
+      background: #2a3a35;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 18px 22px;
+      color: var(--yellow);
+      font-family: var(--hand);
+      font-size: 20px;
+      text-align: center;
+      box-shadow: 5px 5px 0 var(--ink);
+      transform: rotate(-1deg);
+      position: relative;
+    }
+    .title-card .chalkboard::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 8px;
+      border-bottom: 2px dashed var(--yellow);
+      opacity: 0.6;
+    }
+    .title-card .sticker {
+      position: absolute;
+      top: -8px; right: -10px;
+      background: var(--red);
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      transform: rotate(8deg);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    @media (max-width: 720px) {
+      .title-card { grid-template-columns: 1fr; padding: 32px 28px; }
+      .title-card .right { min-height: 0; }
+    }
+
+    /* takeaways */
+    .takeaways {
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin: 40px 0;
+      box-shadow: 5px 5px 0 var(--ink);
+      position: relative;
+    }
+    .takeaways::before {
+      content: "WHAT IT GETS RIGHT";
+      position: absolute;
+      top: -14px; left: 24px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      padding: 3px 12px;
+      font-family: var(--display);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      border-radius: 999px;
+      transform: rotate(-3deg);
+    }
+    .takeaways ul {
+      margin: 8px 0 0;
+      padding: 0 0 0 22px;
+    }
+    .takeaways li {
+      margin-bottom: 12px;
+      line-height: 1.45;
+      padding-left: 4px;
+    }
+    .takeaways li::marker {
+      color: var(--red);
+      font-family: var(--display);
+    }
+
+    /* CTA at bottom */
+    .cta {
+      text-align: center;
+      margin: 56px 0 0;
+      padding: 36px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 18px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--red);
+    }
+    .cta h3 {
+      font-family: var(--display);
+      font-size: 36px;
+      margin: 0 0 8px;
+      letter-spacing: 0.01em;
+    }
+    .cta p {
+      font-family: var(--serif);
+      font-size: 17px;
+      margin: 0 0 18px;
+      color: rgba(255, 250, 238, 0.85);
+    }
+    .cta a.btn {
+      display: inline-block;
+      background: var(--red);
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      padding: 12px 24px;
+      border: 2.5px solid var(--paper);
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.12s ease;
+      white-space: nowrap;
+    }
+    .cta a.btn:hover { transform: translateY(-2px); }
+
+    /* footer */
+    footer {
+      max-width: 720px;
+      margin: 32px auto 0;
+      padding: 32px 40px 64px;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--ink-3);
+      border-top: 1px solid rgba(26,26,26,0.12);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* word-by-word emphasis */
+    .pop-red { color: var(--red); font-weight: 600; }
+    .pop-blue { color: var(--blue-deep); font-weight: 600; }
+    .pop-green { color: var(--green-deep); font-weight: 600; }
+
+    @media (max-width: 720px) {
+      .hero, article, footer { padding-left: 24px; padding-right: 24px; }
+      h1.title { font-size: 38px; }
+      .dek { font-size: 18px; }
+      article { font-size: 18px; }
+      .day-row { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+      .day-row .day { padding: 8px 4px; }
+      .day-row .day .d-name { font-size: 13px; }
+      .day-row .day .d-task { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="pub">
+      <div class="mark">204</div>
+      <span>Room 204 · <b>Notes</b></span>
+    </div>
+    <div class="meta">
+      <span>May 22, 2026</span>
+      <span>8 min read</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="kicker">Devlog · Education + AI</div>
+    <h1 class="title">
+      A high-school teacher walks into class.<br />
+      By <em>Friday</em>, she's shipped an AI tool.
+    </h1>
+    <p class="dek">
+      Most "AI for educators" tutorials are slide decks. I wanted to see what happened if I gave teachers a tiny game instead — five fake days, one fake classroom, one very real prompt at the end.
+    </p>
+    <div class="byline">
+      <div class="avatar">M</div>
+      <div>
+        <div class="name">Mia Calderón</div>
+        <span>Designer-in-residence, Room 204</span>
+        <span class="dot"> · </span>
+        <span>Filed under <b>devlog</b></span>
+      </div>
+    </div>
+  </header>
+
+  <article>
+
+    <!-- Title-card illustration in place of missing title screenshot -->
+    <figure>
+      <div class="title-card">
+        <div class="left">
+          <span class="hand">A small, friendly game about</span>
+          <h2>A Week in<br /><span class="underline-y">Room 204</span></h2>
+          <p>You're a teacher with a problem. By Friday you'll have built an AI tool, watched your students use it, fixed what broke, and shipped it for real.</p>
+        </div>
+        <div class="right">
+          <div class="chalkboard">
+            How does AI<br />help my class?
+            <span class="sticker">5 DAYS · 1 TOOL</span>
+          </div>
+        </div>
+      </div>
+      <figcaption><span class="label red">cover</span>The opening screen. Players pick a teacher name, then walk into Room 204.</figcaption>
+    </figure>
+
+    <p class="lead">Every teacher I know has the same complaint about AI right now. Not "this is dangerous." Not even "the kids cheat with it." The complaint is quieter and more depressing: <em>I don't know where it fits in my actual week.</em></p>
+
+    <p>So I built a small game. It takes about fifteen minutes. You play a teacher in fictional Room 204, you pick a subject you teach, you pick a kind of AI tool to build, and then you watch what happens — for five days — when you let your students actually use the thing. By Friday, the game hands you a real, working prompt you can paste into Claude or ChatGPT on Monday morning.</p>
+
+    <p>It's called <strong>A Week in Room 204</strong>. The rest of this post is a walk through what happens, day by day, and a few notes on what I think the game gets right (and a couple of things I'm still chewing on).</p>
+
+    <div class="day-row">
+      <div class="day"><div class="d-num">MON</div><div class="d-name">Spark</div><div class="d-task">notice the gap</div></div>
+      <div class="day"><div class="d-num">TUE</div><div class="d-name">Build</div><div class="d-task">write a prompt</div></div>
+      <div class="day"><div class="d-num">WED</div><div class="d-name">Class</div><div class="d-task">it goes badly</div></div>
+      <div class="day"><div class="d-num">THU</div><div class="d-name">Iterate</div><div class="d-task">fix the prompt</div></div>
+      <div class="day"><div class="d-num">FRI</div><div class="d-name">Ship</div><div class="d-task">use it for real</div></div>
+    </div>
+
+    <h2><span class="num">Monday</span>Something is not working.</h2>
+
+    <p>The game opens with a moment, not a tutorial. You pick a subject — English, math, science, history, Spanish — and the chalkboard, the overheard kid in the back, and the nagging thought in your head all snap into focus.</p>
+
+    <figure>
+      <div class="frame"><img src="screens/02-monday.png" alt="Monday scene with English / ELA selected. A panel below shows an overheard student quote and a chalkboard reading 'The Great Gatsby — Ch. 3 due tomorrow.'" /></div>
+      <figcaption><span class="label red">monday</span>Pick a subject and the game surfaces the specific moment that made you want to try something new. Each subject has its own overheard quote and chalkboard.</figcaption>
+    </figure>
+
+    <p>I went back and forth on this for a long time. Most edtech onboarding starts with <em>features</em>. "Welcome! Here is a textbox. Here is what tokens are." This one starts with a problem you already had before you opened the app. The kid in the back of the room saying <span class="margin-note">"I read it. I just don't know what it means."</span> — that's the hook.</p>
+
+    <h2><span class="num">Monday evening</span>What kind of tool do you need?</h2>
+
+    <p>The next screen offers a deliberately tiny choice: two archetypes.</p>
+
+    <figure>
+      <div class="frame"><img src="screens/03-archetype.png" alt="Two archetype cards: Socratic Tutor on the left, Exit Ticket Bot on the right. Socratic Tutor is marked 'CLASSIC.'" /></div>
+      <figcaption><span class="label blue">choose</span>Two archetypes. Not twenty. The Socratic Tutor for reasoning; the Exit Ticket Bot for formative checks.</figcaption>
+    </figure>
+
+    <p>I think this is the single best decision in the design. <strong>Two options is enough.</strong> Most "AI for teachers" docs hand you a roster of fourteen tool types and a comparison matrix; you close the tab. Two options forces a real commitment — and each one solves a recognizably different kind of classroom problem.</p>
+
+    <h2><span class="num">Tuesday</span>Write the prompt.</h2>
+
+    <p>This is where most "learn to prompt" tutorials lose people, so the game does the thing every good textbook does and makes the abstract concrete. The blanks fill in as you click.</p>
+
+    <figure>
+      <div class="frame"><img src="screens/04-tuesday.png" alt="Tuesday prompt builder. Left side: pill-buttons for role, voice, and rules. Right side: a live system prompt scroll updating with each pick." /></div>
+      <figcaption><span class="label yellow">build</span>The prompt scroll on the right updates live as you fill in role, topic, voice, and rules. Some rules are good. Some are tempting traps. (You can tell which is which after Wednesday.)</figcaption>
+    </figure>
+
+    <p>The rule list is the cleverest piece. Half the rules are obviously good — <em>"Ask only ONE question at a time."</em> The other half are subtly bad — <em>"Give the answer if they ask twice."</em> <em>"End every reply with a grade out of 10."</em> These read fine on a Tuesday. On Wednesday they will betray you.</p>
+
+    <blockquote>
+      <p>A prompt is just a set of clear instructions. Role, topic, voice, rules. That's the whole pyramid.</p>
+      <cite>— the game, distilled</cite>
+    </blockquote>
+
+    <h2><span class="num">Wednesday</span>Class day. It goes badly.</h2>
+
+    <p>This is the day the game gets most right, and also the day most workshops skip. You don't write more prompts. You don't get a new lesson. You watch four fictional students use your bot, one at a time, and you read the actual transcript.</p>
+
+    <figure>
+      <div class="frame"><img src="screens/05-wednesday.png" alt="Wednesday class scene. A pixelated classroom row of four students, with two transcript cards below — one labeled 'Nailed it' (Mia, green) and one labeled 'Bot caved' (Devon, red)." /></div>
+      <figcaption><span class="label blue">observe</span>Four students. One gets it. The others run into a different failure mode each. Real classroom transcripts, scaled down — and pre-authored so the game stays grounded.</figcaption>
+    </figure>
+
+    <p>One student does great. The other three don't, and each fails for a <em>different</em> reason — the bot caved, the bot asked five questions at once, the bot lectured them for 200 words. The transcripts are short, in-character, and surprisingly funny. Mostly, they look exactly like what would happen in a real classroom.</p>
+
+    <p>I want to flag this beat specifically. The game's rhythm here is <strong>build → watch students → notice failures</strong>. Not <strong>build → test it yourself</strong>. Teachers test things on themselves all the time. They almost never sit and read what happens when a real student uses the thing — but that's where every interesting failure lives.</p>
+
+    <h2><span class="num">Thursday</span>What went wrong?</h2>
+
+    <p>Now you fix it. For each failed transcript, the game offers three possible rules to add to your prompt. One is right. Two are tempting. (One option for the "bot lectured" failure is <em>"Add more context so they really understand."</em> Reader: that is not the fix.)</p>
+
+    <figure>
+      <div class="frame"><img src="screens/06-thursday.png" alt="Thursday iterate scene. Two failure cards on the left, each with three radio-style options. The system prompt on the right shows existing rules — about to gain new ones." /></div>
+      <figcaption><span class="label green">iterate</span>For each broken transcript, pick the rule that would have prevented it. Right answers get added to your prompt as new rules. Wrong answers get a gentle "Hmm — try another."</figcaption>
+    </figure>
+
+    <p>Picking right adds the rule to your prompt. Picking wrong shows you the explanation — <em>"The whole point of a Socratic tutor is to NOT cave. We need an explicit rule that survives student pressure."</em> — and lets you try again. There's no failing this screen, just learning to notice what kind of constraint actually changes behavior.</p>
+
+    <p>If you came to the game thinking "prompts are mystical incantations," this is the screen that disabuses you. Prompts are <em>policies</em>. Each rule patches a specific failure mode. The whole thing is just a feedback loop you do once a week.</p>
+
+    <h2><span class="num">Friday</span>Ship it.</h2>
+
+    <p>And here's the move that turns this from a cute game into something I'd actually recommend to a real teacher:</p>
+
+    <figure>
+      <div class="frame"><img src="screens/07-friday-demo.png" alt="Friday live demo. A chat window labeled 'Socratic Tutor' running on the prompt the player just built. The bot greets a hypothetical student." /></div>
+      <figcaption><span class="label red">demo</span>The chatbot on this screen is real. It's running on the prompt the player just wrote, every rule included. You can break it. Then improve it.</figcaption>
+    </figure>
+
+    <p>The bot in the live-demo tab is <em>actually running</em> on the prompt you built. Not a recording, not a stub. You type as a fake student; the model responds, under your rules, in your voice, on your topic. <strong>The thing you built does the thing.</strong></p>
+
+    <p>And the "Final prompt" tab gives you the actual text. Copyable. Ready. It looks like this:</p>
+
+    <figure>
+      <div class="frame"><img src="screens/08-friday-prompt.png" alt="The final prompt screen — a dark code block showing role, subject, voice, goal, and a list of rules, including ones marked 'added after class observation.'" /></div>
+      <figcaption><span class="label">ship</span>The actual system prompt, ready to copy. Rules added on Thursday are tagged "added after class observation" — a tiny breadcrumb of where each constraint came from.</figcaption>
+    </figure>
+
+    <p>I like this output a lot. It looks like a real prompt — markdown headers, plain English rules, no jargon — because <em>that's what a real prompt looks like</em>. The little <em>"← (added after class observation)"</em> comments are the part that made me grin. They turn the prompt into a tiny artifact of the week, complete with provenance.</p>
+
+    <h3>And then a badge.</h3>
+
+    <figure>
+      <div class="frame"><img src="screens/09-finale.png" alt="Finale screen. 'You did it, Ms. Rivera.' Pop-stickers showing the subject, archetype, rule count, and iteration count. A panel titled 'What you learned' lists five takeaways." /></div>
+      <figcaption><span class="label yellow">finale</span>Personalized end-card. Pop-stickers show what you picked, how many rules you committed to, and how many iterations you ran. Each item is a tiny receipt of the week.</figcaption>
+    </figure>
+
+    <p>The "What you learned" list at the end is the only place the game's pedagogy gets explicit, and it's worth quoting in full because it's a pretty good summary of what AI literacy <em>actually</em> looks like at the classroom-teacher tier:</p>
+
+    <div class="takeaways">
+      <ul>
+        <li>A prompt is just <strong>a set of clear instructions</strong>. Role, topic, voice, rules.</li>
+        <li>Your <strong>first prompt will break</strong>. That's not a bug. That's the loop.</li>
+        <li>You learn the most by <strong>watching students use it</strong> — not by reading docs.</li>
+        <li>Each fix is just <strong>a new rule</strong> added to the prompt.</li>
+        <li>You don't need a CS degree. You need a <strong>weekly hour and a willing class.</strong></li>
+      </ul>
+    </div>
+
+    <h2>What I think it gets right</h2>
+
+    <p><strong>It teaches by failure, not by feature.</strong> Almost every AI-for-educators resource I've seen starts with capabilities. ("Did you know it can generate quizzes?") This one starts with a specific kid in the back of the room and works outward. The capability — "you can write rules that constrain a model" — emerges from the breakdown, not from a feature list.</p>
+
+    <p><strong>It limits choices on purpose.</strong> Two archetypes. Five subjects. Eight rules per archetype, half of them traps. The whole game would be worse with more options.</p>
+
+    <p><strong>Iteration is the lesson.</strong> The Wednesday → Thursday loop is the only place I've seen AI literacy taught as <em>"build, watch, fix"</em> instead of <em>"read docs, write prompt, hope."</em> Real teachers iterate constantly on their lessons — the game is just letting them iterate on a prompt the same way.</p>
+
+    <h2>What I'm still chewing on</h2>
+
+    <p>The transcripts are pre-authored. They're well-written, they're in-character, and they cover the most common failure modes — but they're not <em>generated</em>. A future version that fed each player's prompt into a real model to produce student-shaped failures would be a much sharper teacher of the same lesson. (It's also a much harder design problem; the transcripts have to be wrong in <em>useful</em> ways, which is exactly the thing models are bad at on demand.)</p>
+
+    <p>The live chatbot at the end uses the player's actual prompt — that part is great — but it's still talking to <em>the teacher</em>, not to a real student. A small follow-up exercise where the teacher gives the bot to one of their own kids on Monday morning, then comes back to the game on Tuesday to log what broke, would close a loop the game opens but doesn't quite finish.</p>
+
+    <p>Neither of these is a complaint. They're both ways I want the game to keep growing. As it stands, it's the cleanest AI-literacy artifact for educators I've made or seen — and it taught <em>me</em> something every time I played it.</p>
+
+    <div class="cta">
+      <h3>Try Room 204</h3>
+      <p>15 minutes. No login. A real prompt at the end.</p>
+      <a href="../index.html" class="btn">Walk into the classroom →</a>
+    </div>
+
+  </article>
+
+  <footer>
+    <span>Room 204 · Notes</span>
+    <span>Built with care; mostly cardboard and a marker.</span>
+  </footer>
+
+</body>
+</html>
